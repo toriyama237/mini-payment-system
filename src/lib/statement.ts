@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { explainPayment } from "./explain.ts";
 import { formatDateLong, formatFcfa } from "./format.ts";
+import type { Lang, Translate } from "./i18n/index.ts";
 import type { Payment, User } from "./payments.ts";
 
 export type StatementInput = {
@@ -9,6 +10,8 @@ export type StatementInput = {
   payments: Payment[];
   filterLabel: string;
   generatedAt: Date;
+  lang: Lang;
+  t: Translate;
 };
 
 const green: [number, number, number] = [4, 120, 87];
@@ -21,7 +24,7 @@ export function statementFileName(user: User, generatedAt: Date) {
   return `statement-account-${user.id}-${generatedAt.toISOString().slice(0, 10)}.pdf`;
 }
 
-export function buildStatement({ user, payments, filterLabel, generatedAt }: StatementInput) {
+export function buildStatement({ user, payments, filterLabel, generatedAt, lang, t }: StatementInput) {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const width = doc.internal.pageSize.getWidth();
   const margin = 40;
@@ -30,18 +33,18 @@ export function buildStatement({ user, payments, filterLabel, generatedAt }: Sta
   doc.rect(0, 0, width, 84, "F");
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold").setFontSize(20).text("Mini Payment System", margin, 42);
-  doc.setFont("helvetica", "normal").setFontSize(11).text("Account statement", margin, 62);
+  doc.setFont("helvetica", "normal").setFontSize(11).text(t("pdf.title"), margin, 62);
 
   const paid = payments.filter((payment) => payment.status === "SUCCEEDED");
   const totalPaid = paid.reduce((sum, payment) => sum + payment.amount, 0);
 
   doc.setTextColor(30, 41, 59).setFontSize(10);
   const facts: [string, string][] = [
-    ["Account holder", user.name],
-    ["Account number", String(user.id)],
-    ["Generated on", plain(formatDateLong(generatedAt.toISOString()))],
-    ["Transactions shown", filterLabel],
-    ["Current balance", fcfa(user.balance)],
+    [t("pdf.holder"), user.name],
+    [t("pdf.number"), String(user.id)],
+    [t("pdf.generated"), plain(formatDateLong(generatedAt.toISOString(), lang))],
+    [t("pdf.shown"), filterLabel],
+    [t("pdf.balance"), fcfa(user.balance)],
   ];
   facts.forEach(([label, value], index) => {
     const y = 114 + index * 16;
@@ -51,7 +54,7 @@ export function buildStatement({ user, payments, filterLabel, generatedAt }: Sta
 
   doc.setFont("helvetica", "bold").setFontSize(11).setTextColor(...green);
   doc.text(
-    `${paid.length} paid, ${payments.length - paid.length} not paid. Total paid: ${fcfa(totalPaid)}`,
+    t("pdf.summary", { paid: paid.length, unpaid: payments.length - paid.length, total: fcfa(totalPaid) }),
     margin,
     214,
   );
@@ -59,12 +62,12 @@ export function buildStatement({ user, payments, filterLabel, generatedAt }: Sta
   autoTable(doc, {
     startY: 230,
     margin: { left: margin, right: margin },
-    head: [["Date", "Reference", "Amount", "Status"]],
+    head: [[t("history.date"), t("history.reference"), t("history.amount"), t("history.status")]],
     body: payments.map((payment) => [
-      plain(formatDateLong(payment.createdAt)),
+      plain(formatDateLong(payment.createdAt, lang)),
       payment.reference,
       fcfa(payment.amount),
-      explainPayment(payment).label,
+      explainPayment(payment, t).label,
     ]),
     headStyles: { fillColor: green, textColor: 255 },
     styles: { fontSize: 8.5, cellPadding: 5 },
@@ -77,8 +80,8 @@ export function buildStatement({ user, payments, filterLabel, generatedAt }: Sta
     doc.setPage(page);
     const height = doc.internal.pageSize.getHeight();
     doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(100, 116, 139);
-    doc.text("Amounts are in FCFA. Only payments with the status Paid changed the balance.", margin, height - 24);
-    doc.text(`Page ${page} of ${pages}`, width - margin, height - 24, { align: "right" });
+    doc.text(t("pdf.note"), margin, height - 24);
+    doc.text(t("pdf.page", { page, pages }), width - margin, height - 24, { align: "right" });
   }
 
   return doc;

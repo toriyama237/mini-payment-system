@@ -2,18 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api-client";
+import type { MessageKey } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n/use-i18n";
 
 type State = "checking" | "ok" | "broken" | "unavailable";
 
-const looks: Record<State, { dot: string; text: string }> = {
-  checking: { dot: "bg-slate-300", text: "Checking ledger" },
-  ok: { dot: "bg-emerald-500", text: "Ledger verified" },
-  broken: { dot: "bg-red-500", text: "Inconsistency found" },
-  unavailable: { dot: "bg-amber-500", text: "Audit unavailable" },
+const looks: Record<State, { dot: string; text: MessageKey }> = {
+  checking: { dot: "bg-slate-300", text: "audit.checking" },
+  ok: { dot: "bg-emerald-500", text: "audit.ok" },
+  broken: { dot: "bg-red-500", text: "audit.broken" },
+  unavailable: { dot: "bg-amber-500", text: "audit.unavailable" },
 };
 
 // Re-checks every balance against the ledger whenever `version` changes.
 export function AuditBadge({ version }: { version: number }) {
+  const { t } = useI18n();
   const [state, setState] = useState<State>("checking");
 
   useEffect(() => {
@@ -37,7 +40,7 @@ export function AuditBadge({ version }: { version: number }) {
         {state === "ok" && <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${dot}`} />}
         <span className={`relative inline-flex h-2 w-2 rounded-full transition-colors duration-500 ${dot} ${state === "checking" ? "animate-pulse" : ""}`} />
       </span>
-      {text}
+      {t(text)}
     </span>
   );
 }

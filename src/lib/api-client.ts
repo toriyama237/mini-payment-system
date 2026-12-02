@@ -1,11 +1,14 @@
+import type { Translate } from "./i18n/index.ts";
 import type { Payment, User } from "./payments.ts";
 
 export class ApiError extends Error {
   status: number;
+  code: string;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code = "ERROR") {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -16,8 +19,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<{ status: numb
 }
 
 function fail(status: number, body: unknown): never {
-  const message = (body as { message?: string }).message ?? "Something went wrong";
-  throw new ApiError(status, message);
+  const { message = "Something went wrong", error = "ERROR" } = body as { message?: string; error?: string };
+  throw new ApiError(status, message, error);
 }
 
 async function ok<T>(path: string, init?: RequestInit) {
@@ -54,4 +57,12 @@ export const api = {
 
 export function newIdempotencyKey() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+// The server answers in English. The messages a person is likely to meet are translated here.
+export function describeError(error: unknown, t: Translate, fallback: string) {
+  if (!(error instanceof ApiError)) return fallback;
+  if (error.code === "NOT_FOUND") return t("error.notFound");
+  if (error.code === "IDEMPOTENCY_CONFLICT") return t("error.conflict");
+  return error.message;
 }

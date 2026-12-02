@@ -56,18 +56,23 @@ The same four checks (lint, typecheck, tests, build) run on every pull request t
 | Part | State |
 |---|---|
 | Project setup | Done |
-| Automated tests | Done, 76 passing |
+| Automated tests | Done, 91 passing |
 | Payment service (accounts, payments, audit) | Done |
 | Continuous integration | Done |
 | HTTP API | Done |
 | Web interface (account, payments, history, animations) | Done |
 | Scenario demo page | Done |
+| English and French interface | Done |
+| PDF account statement | Done |
 
 ## What the interface does for you
 
 - **Hide your balance.** The eye icon next to the balance masks it. The choice is remembered, and the amount never flashes on screen while the page loads.
 - **A refusal explains itself.** If a payment is refused, you see what you asked for, what you have, how much is missing, and a button to pay what you can afford.
 - **Tap a payment for the details.** What happened in plain words, the effect on your balance, the exact date, and a reference you can copy in one click.
+- **Two languages.** The globe button switches between English and French. The choice is remembered, and the PDF follows it.
+- **PDF statement.** One click exports the payments you are looking at (all, paid or not paid) with the holder, the balance, the totals and every reference.
+- **A premium balance card** with gradients, a gliding shine and a count up.
 - **Filters.** All, Paid or Not paid, with counts.
 - **Quick amounts** and live thousands separators while you type.
 - **Safe retries.** If the connection drops, pressing Pay again cannot charge you twice.

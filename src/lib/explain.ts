@@ -1,4 +1,5 @@
 import { formatFcfa } from "./format.ts";
+import type { Translate } from "./i18n/index.ts";
 import type { Payment } from "./payments.ts";
 
 export type Explanation = {
@@ -9,39 +10,40 @@ export type Explanation = {
 };
 
 // Says in plain words what happened to a payment, and what it means for the money.
-export function explainPayment(payment: Payment): Explanation {
+export function explainPayment(payment: Payment, t: Translate): Explanation {
   const amount = formatFcfa(payment.amount);
 
   if (payment.status === "SUCCEEDED") {
     return {
-      label: "Paid",
+      label: t("explain.paid.label"),
       tone: "good",
-      headline: "Payment completed",
-      details: [`${amount} left your account.`, "The movement is written in the ledger, so it can always be checked."],
+      headline: t("explain.paid.headline"),
+      details: [t("explain.paid.left", { amount }), t("explain.paid.ledger")],
     };
   }
 
   if (payment.failureReason === "INSUFFICIENT_FUNDS") {
     return {
-      label: "Refused",
+      label: t("explain.refused.label"),
       tone: "bad",
-      headline: "Not enough balance",
-      details: [
-        `Your balance was lower than the ${amount} asked for at that moment.`,
-        "Nothing was debited.",
-        "Pay up to your available balance, or add money first.",
-      ],
+      headline: t("explain.refused.headline"),
+      details: [t("explain.refused.low", { amount }), t("explain.refused.nothing"), t("explain.refused.advice")],
     };
   }
 
   if (payment.status === "FAILED") {
     return {
-      label: "Technical error",
+      label: t("explain.error.label"),
       tone: "warn",
-      headline: "Something went wrong on our side",
-      details: ["The debit was cancelled, nothing left your account.", "Sending the payment again is safe."],
+      headline: t("explain.error.headline"),
+      details: [t("explain.error.cancelled"), t("explain.error.retry")],
     };
   }
 
-  return { label: "Pending", tone: "warn", headline: "Payment in progress", details: ["It will be completed in a moment."] };
+  return {
+    label: t("explain.pending.label"),
+    tone: "warn",
+    headline: t("explain.pending.headline"),
+    details: [t("explain.pending.soon")],
+  };
 }

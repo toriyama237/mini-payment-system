@@ -1,25 +1,28 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { api } from "@/lib/api-client";
+import { api, describeError } from "@/lib/api-client";
+import { useI18n } from "@/lib/i18n/use-i18n";
 import type { Payment, User } from "@/lib/payments";
 import { BalanceCard } from "./balance-card";
 import { PayForm } from "./pay-form";
 import { PaymentHistory } from "./payment-history";
 
 function Skeleton() {
+  const { t } = useI18n();
   const bar = "rounded-3xl bg-[linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0)] bg-[length:200%_100%] animate-shimmer";
   return (
-    <div className="space-y-6" aria-label="Loading">
+    <div className="space-y-6" aria-label={t("account.loading")}>
       <div className={`h-44 ${bar}`} />
       <div className={`h-52 ${bar}`} />
     </div>
   );
 }
 
-type Loaded = { user: User; payments: Payment[] } | { error: string } | null;
+type Loaded = { user: User; payments: Payment[] } | { error: Error } | null;
 
 export function Account({ userId, onChanged, onLeave }: { userId: number; onChanged: () => void; onLeave: () => void }) {
+  const { t } = useI18n();
   const [data, setData] = useState<Loaded>(null);
   const [version, setVersion] = useState(0);
   const [debit, setDebit] = useState<{ id: number; amount: number } | null>(null);
@@ -30,20 +33,20 @@ export function Account({ userId, onChanged, onLeave }: { userId: number; onChan
     let cancelled = false;
     Promise.all([api.getUser(userId), api.listPayments(userId)])
       .then(([user, payments]) => !cancelled && setData({ user, payments }))
-      .catch((problem: Error) => !cancelled && setData({ error: problem.message }));
+      .catch((problem: Error) => !cancelled && setData({ error: problem }));
     return () => {
       cancelled = true;
     };
-  }, [userId, version]);
+    }, [userId, version]);
 
   if (data === null) return <Skeleton />;
 
   if ("error" in data) {
     return (
       <div className="rounded-2xl border border-red-200 bg-white p-6">
-        <p className="text-red-700">{data.error}</p>
+        <p className="text-red-700">{describeError(data.error, t, data.error.message)}</p>
         <button onClick={onLeave} className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100">
-          Start over
+          {t("account.startOver")}
         </button>
       </div>
     );
@@ -66,7 +69,7 @@ export function Account({ userId, onChanged, onLeave }: { userId: number; onChan
     <div className="space-y-6">
       <BalanceCard name={user.name} userId={user.id} balance={user.balance} debit={debit} onLeave={onLeave} />
       <PayForm userId={user.id} balance={user.balance} onDone={afterPayment} />
-      <PaymentHistory payments={payments} highlight={highlight} />
+      <PaymentHistory user={user} payments={payments} highlight={highlight} />
     </div>
   );
 }
