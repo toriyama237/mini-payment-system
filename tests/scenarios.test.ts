@@ -4,7 +4,10 @@ import { GET as getConfig } from "@/app/api/config/route";
 import { POST as postPayment } from "@/app/api/payments/route";
 import { GET as getUser } from "@/app/api/users/[id]/route";
 import { POST as postUser } from "@/app/api/users/route";
+import { createTranslator } from "@/lib/i18n";
 import { scenarios } from "@/lib/scenarios";
+
+const t = createTranslator("en");
 
 // The scenarios call fetch with relative URLs, so point fetch at the real route handlers.
 beforeEach(() => {
@@ -29,14 +32,14 @@ afterEach(() => {
 
 describe("demo scenarios", () => {
   it.each(scenarios.filter((scenario) => scenario.id !== "E"))("scenario $id passes", async (scenario) => {
-    const result = await scenario.run();
+    const result = await scenario.run(t);
 
     expect(result.steps.join("\n")).not.toContain("✗");
     expect(result.outcome).toBe("passed");
   });
 
   it("scenario E is skipped when crash simulation is off", async () => {
-    const result = await scenarios.find((scenario) => scenario.id === "E")!.run();
+    const result = await scenarios.find((scenario) => scenario.id === "E")!.run(t);
 
     expect(result.outcome).toBe("skipped");
   });
@@ -44,9 +47,17 @@ describe("demo scenarios", () => {
   it("scenario E passes when crash simulation is on", async () => {
     vi.stubEnv("ENABLE_CHAOS", "1");
 
-    const result = await scenarios.find((scenario) => scenario.id === "E")!.run();
+    const result = await scenarios.find((scenario) => scenario.id === "E")!.run(t);
 
     expect(result.steps.join("\n")).not.toContain("✗");
     expect(result.outcome).toBe("passed");
+  });
+
+  it("writes its steps in French when asked", async () => {
+    const scenario = scenarios.find((candidate) => candidate.id === "A")!;
+
+    const result = await scenario.run(createTranslator("fr"));
+
+    expect(result.steps.join("\n")).toContain("Le solde est maintenant de");
   });
 });

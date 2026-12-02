@@ -59,3 +59,11 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@theme {
+  --animate-shine: shine 7s ease-in-out infinite;
+  @keyframes shine {
+    0%, 55% { transform: translateX(-130%) skewX(-18deg); }
+    100% { transform: translateX(330%) skewX(-18deg); }
+  }
+}

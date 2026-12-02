@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { api, ApiError, newIdempotencyKey } from "@/lib/api-client";
+import { api, ApiError, describeError, newIdempotencyKey } from "@/lib/api-client";
 import { formatFcfa, formatNumber, parseWholeNumber } from "@/lib/format";
+import type { MessageKey } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n/use-i18n";
 import type { Payment } from "@/lib/payments";
 import { Confetti } from "./confetti";
 import { CheckCircle, CrossCircle, Spinner } from "./icons";
@@ -11,7 +13,9 @@ import { Tip } from "./tip";
 type Message = {
   id: number;
   kind: "success" | "error";
-  text: string;
+  // Either a key to translate, or a text the server already wrote.
+  text: MessageKey | { raw: string };
+  params?: Record<string, string | number>;
   confetti?: boolean;
   // Set when the payment was refused for lack of money, to explain by how much.
   shortfall?: { balance: number; requested: number };
@@ -19,16 +23,17 @@ type Message = {
 
 function describe(payment: Payment, balance: number): Omit<Message, "id"> {
   if (payment.status === "SUCCEEDED") {
-    return { kind: "success", confetti: true, text: `${formatFcfa(payment.amount)} paid. Reference ${payment.reference}` };
-  }
-  if (payment.failureReason === "INSUFFICIENT_FUNDS") {
     return {
-      kind: "error",
-      text: "This payment was refused because your balance is too low.",
-      shortfall: { balance, requested: payment.amount },
+      kind: "success",
+      confetti: true,
+      text: "pay.paid",
+      params: { amount: formatFcfa(payment.amount), reference: payment.reference },
     };
   }
-  return { kind: "error", text: "The payment failed and nothing was debited. You can try again." };
+  if (payment.failureReason === "INSUFFICIENT_FUNDS") {
+    return { kind: "error", text: "pay.refused", shortfall: { balance, requested: payment.amount } };
+  }
+  return { kind: "error", text: "pay.failed" };
 }
 
 const quickAmounts = [5_000, 10_000, 25_000];
@@ -42,6 +47,7 @@ export function PayForm({
   balance: number;
   onDone: (payment: Payment) => void;
 }) {
+  const { t } = useI18n();
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
@@ -69,7 +75,7 @@ export function PayForm({
   async function submit(event: FormEvent) {
     event.preventDefault();
     const value = parseWholeNumber(amount);
-    if (!value) return show({ kind: "error", text: "Enter a whole amount greater than zero." });
+    if (!value) return show({ kind: "error", text: "pay.enterAmount" });
 
     const key = attempt.current?.amount === value ? attempt.current.key : newIdempotencyKey();
     attempt.current = { key, amount: value };
@@ -83,14 +89,16 @@ export function PayForm({
     } catch (problem) {
       if (problem instanceof ApiError) {
         attempt.current = null;
-        show({ kind: "error", text: problem.message });
+        show({ kind: "error", text: { raw: describeError(problem, t, problem.message) } });
       } else {
-        show({ kind: "error", text: "Could not reach the server. Press Pay again, it is safe to retry." });
+        show({ kind: "error", text: "pay.network" });
       }
     } finally {
       setBusy(false);
     }
   }
+
+  const text = message ? (typeof message.text === "string" ? t(message.text, message.params) : message.text.raw) : "";
 
   return (
     <form
@@ -98,10 +106,10 @@ export function PayForm({
       ref={formRef}
       className="animate-fade-up rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm [animation-delay:120ms] sm:p-6"
     >
-      <h2 className="text-lg font-semibold">Make a payment</h2>
+      <h2 className="text-lg font-semibold">{t("pay.title")}</h2>
 
       <label className="mt-4 block text-sm font-medium">
-        Amount (FCFA)
+        {t("pay.amount")}
         <input
           value={amount ? formatNumber(Number(amount)) : ""}
           onChange={(event) => setAmount(event.target.value.replace(/\D/g, "").slice(0, 15))}
@@ -128,16 +136,16 @@ export function PayForm({
           disabled={balance === 0}
           className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 active:scale-95 disabled:opacity-40"
         >
-          Everything
+          {t("pay.everything")}
         </button>
       </div>
 
       <button
         disabled={busy}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 font-semibold text-white shadow-lg shadow-emerald-700/25 transition hover:bg-emerald-800 active:scale-[0.98] disabled:opacity-70"
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-6 py-3 font-semibold text-white shadow-lg shadow-emerald-700/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-70"
       >
         {busy && <Spinner />}
-        {busy ? "Paying" : "Pay"}
+        {busy ? t("pay.submitting") : t("pay.submit")}
       </button>
 
       <div role="status" aria-live="polite" className="relative mt-4 min-h-6">
@@ -147,28 +155,28 @@ export function PayForm({
               {message.kind === "success" ? <CheckCircle /> : <CrossCircle />}
               {message.confetti && <Confetti />}
             </span>
-            <p className={`text-sm ${message.kind === "success" ? "text-emerald-800" : "text-red-700"}`}>{message.text}</p>
+            <p className={`text-sm ${message.kind === "success" ? "text-emerald-800" : "text-red-700"}`}>{text}</p>
           </div>
         )}
         {message?.shortfall && (
           <div key={`why-${message.id}`} className="mt-3 animate-fade-up space-y-3 rounded-2xl bg-red-50 p-4 text-sm text-red-950 ring-1 ring-red-200/70">
-            <p className="font-semibold">Why was it refused?</p>
+            <p className="font-semibold">{t("pay.whyTitle")}</p>
             <dl className="grid grid-cols-2 gap-y-1.5 tabular-nums">
-              <dt className="text-red-800/80">You asked for</dt>
+              <dt className="text-red-800/80">{t("pay.whyAsked")}</dt>
               <dd className="text-right font-medium">{formatFcfa(message.shortfall.requested)}</dd>
-              <dt className="text-red-800/80">Your balance</dt>
+              <dt className="text-red-800/80">{t("pay.whyBalance")}</dt>
               <dd className="text-right font-medium">{formatFcfa(message.shortfall.balance)}</dd>
-              <dt className="text-red-800/80">Missing</dt>
+              <dt className="text-red-800/80">{t("pay.whyMissing")}</dt>
               <dd className="text-right font-semibold">{formatFcfa(message.shortfall.requested - message.shortfall.balance)}</dd>
             </dl>
-            <p className="text-red-800/90">Nothing was debited.</p>
+            <p className="text-red-800/90">{t("pay.whyNothing")}</p>
             {message.shortfall.balance > 0 && (
               <button
                 type="button"
                 onClick={() => setAmount(String(message.shortfall?.balance))}
                 className="rounded-full bg-red-700 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-red-800 active:scale-95"
               >
-                Pay {formatFcfa(message.shortfall.balance)} instead
+                {t("pay.payInstead", { amount: formatFcfa(message.shortfall.balance) })}
               </button>
             )}
           </div>
@@ -176,7 +184,7 @@ export function PayForm({
       </div>
 
       <div className="mt-4">
-        <Tip>Connection dropped? Press Pay again. A repeated request is recognised, so you are never charged twice.</Tip>
+        <Tip>{t("pay.tip")}</Tip>
       </div>
     </form>
   );
