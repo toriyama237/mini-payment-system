@@ -39,12 +39,19 @@ Then open http://localhost:3000.
 | Part | State |
 |---|---|
 | Project setup | Done |
-| Acceptance tests | Written, failing on purpose until the payment service exists |
-| Payment service and API | Coming next |
+| Acceptance tests | Done, 38 passing |
+| Payment service (accounts, payments, audit) | Done |
+| HTTP API | Coming next |
 | Audit endpoint | Planned |
 | Web interface | Planned |
 
-How to try the payments by hand will be added here once the API exists.
+You can already run the whole behaviour of the system through the tests:
+
+```bash
+npm test
+```
+
+They cover the five scenarios of the exercise, including payments fired at the same time from several threads. How to try the payments by hand will be added here once the HTTP API exists.
 
 ## How we work
 
