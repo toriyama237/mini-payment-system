@@ -145,6 +145,7 @@ They cover the five scenarios of the exercise, the HTTP API, and payments fired 
 - `develop` is where work comes together. Every pull request targets it.
 - Each change lives in a short branch named `type/short-description` and is merged with a squash.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+- How it works and why: [docs/architecture.md](docs/architecture.md).
 - What the system must guarantee is listed in [docs/validation-criteria.md](docs/validation-criteria.md).
 
 ## License
