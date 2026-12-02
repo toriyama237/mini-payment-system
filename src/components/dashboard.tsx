@@ -1,0 +1,39 @@
+"use client";
+
+import { useState } from "react";
+import { useStoredUserId } from "@/lib/use-stored-user";
+import { Account } from "./account";
+import { AuditBadge } from "./audit-badge";
+import { CreateAccount } from "./create-account";
+
+export function Dashboard() {
+  const { userId, setUserId } = useStoredUserId();
+  const [auditVersion, setAuditVersion] = useState(0);
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Mini Payment System</h1>
+        <AuditBadge version={auditVersion} />
+      </header>
+
+      {userId === undefined ? (
+        <div className="h-40 animate-pulse rounded-2xl bg-slate-200" aria-label="Loading" />
+      ) : userId === null ? (
+        <CreateAccount
+          onOpen={(id) => {
+            setUserId(id);
+            setAuditVersion((current) => current + 1);
+          }}
+        />
+      ) : (
+        <Account
+          key={userId}
+          userId={userId}
+          onChanged={() => setAuditVersion((current) => current + 1)}
+          onLeave={() => setUserId(null)}
+        />
+      )}
+    </div>
+  );
+}
