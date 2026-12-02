@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --animate-fade-up: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  --animate-float-away: float-away 1.6s ease-out forwards;
+  --animate-arrive: slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both, flash 2s ease-out;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-draw: draw 0.5s 0.2s ease-out forwards;
+  --animate-aurora: aurora 14s ease-in-out infinite;
+  --animate-burst: burst 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes float-away {
+    0% { opacity: 0; transform: translateY(6px); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-34px); }
+  }
+  @keyframes flash {
+    0% { background-color: rgb(167 243 208 / 0.9); }
+    100% { background-color: transparent; }
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateY(-18px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes draw {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes aurora {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(24px, -16px) scale(1.15); }
+  }
+  @keyframes burst {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
+  }
+}
+
+/* Anyone who asked their system for less motion gets the same screens without the movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@theme {
+  --animate-shine: shine 7s ease-in-out infinite;
+  @keyframes shine {
+    0%, 55% { transform: translateX(-130%) skewX(-18deg); }
+    100% { transform: translateX(330%) skewX(-18deg); }
+  }
+}
+
+/* Dark mode: the neutral palette is swapped once here, so components keep their usual classes. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+  --color-slate-50: #0a101d;
+  --color-slate-100: #1a2438;
+  --color-slate-200: #27334a;
+  --color-slate-300: #3a4862;
+  --color-slate-400: #7f8da6;
+  --color-slate-500: #93a1b9;
+  --color-slate-600: #b4c0d3;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+}
+
+/* Only the surfaces turn dark. Text and glass effects on the balance card stay white. */
+.dark .bg-white { background-color: #111a2e; }
+.dark .bg-white\/80 { background-color: rgb(17 26 46 / 0.8); }
+.dark .hover\:bg-white:hover { background-color: #1a2438; }
