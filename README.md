@@ -39,7 +39,8 @@ Then open http://localhost:3000.
 | Part | State |
 |---|---|
 | Project setup | Done |
-| Payment API | Coming next |
+| Acceptance tests | Written, failing on purpose until the payment service exists |
+| Payment service and API | Coming next |
 | Audit endpoint | Planned |
 | Web interface | Planned |
 

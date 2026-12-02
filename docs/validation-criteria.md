@@ -40,7 +40,7 @@ This document defines what "done" means for the payment system. Every criterion 
 
 | ID | Scenario | How | Pass when | Blocking |
 |----|----------|-----|-----------|----------|
-| SCN-A | Normal payment | Balance 100 000, pay 30 000 | Payment `SUCCEEDED`; balance is 70 000; one ledger entry of -30 000 | Yes |
+| SCN-A | Normal payment | Balance 100 000, pay 30 000 | Payment `SUCCEEDED`; balance is 70 000; one ledger entry of -30 000 next to the opening deposit | Yes |
 | SCN-B | Insufficient funds | Balance 20 000, pay 35 000 | Payment `FAILED` (`INSUFFICIENT_FUNDS`), HTTP `422`; balance still 20 000; no ledger entry | Yes |
 | SCN-C | Repeated request | Send the same request (same key and body) several times | Exactly one debit; every response is identical to the first, including the reference | Yes |
 | SCN-C2 | Key reuse with another body | Same key, different amount | `409`; no second payment; no second debit | Yes |
@@ -55,9 +55,9 @@ This document defines what "done" means for the payment system. Every criterion 
 | ID | Check | How | Pass when | Blocking |
 |----|-------|-----|-----------|----------|
 | INT-01 | Ledger is append-only | Attempt to update or delete a ledger entry | Rejected by the application and by the database | Yes |
-| INT-02 | Balance equals the ledger | `GET /api/audit` after every scenario | For every user, initial balance plus the sum of ledger deltas equals the stored balance; response reports `coherent: true` | Yes |
+| INT-02 | Balance equals the ledger | `GET /api/audit` after every scenario | For every user, the sum of all ledger entries (the opening deposit included) equals the stored balance; response reports `coherent: true` | Yes |
 | INT-03 | Audit detects corruption | Corrupt a balance directly in a test database | `GET /api/audit` reports `coherent: false` and names the affected user | Yes |
-| INT-04 | Every successful payment has exactly one ledger entry | Compare payments and ledger | One-to-one for `SUCCEEDED`, none for `FAILED` | Yes |
+| INT-04 | Every successful payment has exactly one ledger entry | Compare payments and ledger | One-to-one for `SUCCEEDED`, none for `FAILED` (the opening deposit is the only entry without a payment) | Yes |
 | INT-05 | Idempotent test runs | Run the full suite twice in a row | Same result; no state leaks between runs | Yes |
 
 ## 5. Interface and quality
