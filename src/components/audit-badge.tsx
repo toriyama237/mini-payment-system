@@ -31,9 +31,12 @@ export function AuditBadge({ version }: { version: number }) {
   return (
     <span
       role="status"
-      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
+      className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm backdrop-blur"
     >
-      <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
+      <span className="relative flex h-2 w-2" aria-hidden>
+        {state === "ok" && <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${dot}`} />}
+        <span className={`relative inline-flex h-2 w-2 rounded-full transition-colors duration-500 ${dot} ${state === "checking" ? "animate-pulse" : ""}`} />
+      </span>
       {text}
     </span>
   );

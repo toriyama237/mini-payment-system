@@ -56,12 +56,22 @@ The same four checks (lint, typecheck, tests, build) run on every pull request t
 | Part | State |
 |---|---|
 | Project setup | Done |
-| Automated tests | Done, 71 passing |
+| Automated tests | Done, 76 passing |
 | Payment service (accounts, payments, audit) | Done |
 | Continuous integration | Done |
 | HTTP API | Done |
-| Web interface (account, payments, history) | Done |
+| Web interface (account, payments, history, animations) | Done |
 | Scenario demo page | Done |
+
+## What the interface does for you
+
+- **Hide your balance.** The eye icon next to the balance masks it. The choice is remembered, and the amount never flashes on screen while the page loads.
+- **A refusal explains itself.** If a payment is refused, you see what you asked for, what you have, how much is missing, and a button to pay what you can afford.
+- **Tap a payment for the details.** What happened in plain words, the effect on your balance, the exact date, and a reference you can copy in one click.
+- **Filters.** All, Paid or Not paid, with counts.
+- **Quick amounts** and live thousands separators while you type.
+- **Safe retries.** If the connection drops, pressing Pay again cannot charge you twice.
+- **Motion with a purpose.** The balance counts up, the money leaving flies away, a check mark draws itself, a refused form shakes. Everything calms down if your system asks for reduced motion.
 
 ## Watch the scenarios run
 

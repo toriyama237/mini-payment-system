@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CheckCircle, CrossCircle, Spinner } from "./icons";
 import { scenarios, type Outcome, type Scenario, type ScenarioResult } from "@/lib/scenarios";
 
 type State = { running: true } | ({ running: false } & ScenarioResult);
@@ -35,7 +36,7 @@ export function ScenarioRunner({ onRan }: { onRan: () => void }) {
         <button
           onClick={runAll}
           disabled={busy}
-          className="shrink-0 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
+          className="shrink-0 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-emerald-700/20 transition hover:bg-emerald-800 active:scale-95 disabled:opacity-60"
         >
           Run all
         </button>
@@ -44,7 +45,7 @@ export function ScenarioRunner({ onRan }: { onRan: () => void }) {
       {scenarios.map((scenario) => {
         const state = states[scenario.id];
         return (
-          <section key={scenario.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section key={scenario.id} className="animate-fade-up rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm" style={{ animationDelay: `${scenarios.indexOf(scenario) * 70}ms` }}>
             <div className="flex items-start gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-semibold text-white">
                 {scenario.id}
@@ -55,7 +56,11 @@ export function ScenarioRunner({ onRan }: { onRan: () => void }) {
                   {state && !state.running && (
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${pill[state.outcome]}`}>{state.outcome}</span>
                   )}
-                  {state?.running && <span className="text-xs text-slate-500">Running...</span>}
+                  {state?.running && (
+                    <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                      <Spinner className="h-3.5 w-3.5" /> Running
+                    </span>
+                  )}
                 </div>
                 <p className="mt-1 text-sm text-slate-600">{scenario.description}</p>
               </div>
@@ -69,8 +74,11 @@ export function ScenarioRunner({ onRan }: { onRan: () => void }) {
             </div>
             {state && !state.running && (
               <ul className="mt-4 space-y-1 border-t border-slate-100 pt-3 text-sm text-slate-700">
-                {state.steps.map((step) => (
-                  <li key={step}>{step}</li>
+                {state.steps.map((step, index) => (
+                  <li key={step} className="flex animate-fade-up items-center gap-2" style={{ animationDelay: `${index * 140}ms` }}>
+                    {step.startsWith("✓") ? <CheckCircle className="h-4 w-4 shrink-0" /> : step.startsWith("✗") ? <CrossCircle className="h-4 w-4 shrink-0" /> : null}
+                    {step.replace(/^[✓✗] /, "")}
+                  </li>
                 ))}
               </ul>
             )}

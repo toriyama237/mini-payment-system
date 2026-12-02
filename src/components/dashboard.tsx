@@ -14,7 +14,7 @@ export function Dashboard() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Mini Payment System</h1>
+        <h1 className="animate-fade-up text-xl font-semibold tracking-tight sm:text-2xl">Mini Payment System</h1>
         <div className="flex items-center gap-3">
           <Link href="/demo" className="text-sm font-medium text-emerald-800 hover:underline">
             Scenarios
@@ -24,7 +24,10 @@ export function Dashboard() {
       </header>
 
       {userId === undefined ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-slate-200" aria-label="Loading" />
+        <div
+          className="h-44 animate-shimmer rounded-3xl bg-[linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0)] bg-[length:200%_100%]"
+          aria-label="Loading"
+        />
       ) : userId === null ? (
         <CreateAccount
           onOpen={(id) => {
