@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useStoredUserId } from "@/lib/use-stored-user";
 import { Account } from "./account";
@@ -14,7 +15,12 @@ export function Dashboard() {
     <div className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Mini Payment System</h1>
-        <AuditBadge version={auditVersion} />
+        <div className="flex items-center gap-3">
+          <Link href="/demo" className="text-sm font-medium text-emerald-800 hover:underline">
+            Scenarios
+          </Link>
+          <AuditBadge version={auditVersion} />
+        </div>
       </header>
 
       {userId === undefined ? (
