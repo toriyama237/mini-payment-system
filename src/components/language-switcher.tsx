@@ -53,7 +53,7 @@ export function LanguageSwitcher() {
                   setOpen(false);
                 }}
                 className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition hover:bg-slate-100 ${
-                  code === lang ? "font-semibold text-emerald-800" : "text-slate-700"
+                  code === lang ? "font-semibold text-emerald-800 dark:text-emerald-300" : "text-slate-700"
                 }`}
               >
                 {name}

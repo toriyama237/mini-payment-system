@@ -10,7 +10,7 @@ import { PaymentHistory } from "./payment-history";
 
 function Skeleton() {
   const { t } = useI18n();
-  const bar = "rounded-3xl bg-[linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0)] bg-[length:200%_100%] animate-shimmer";
+  const bar = "rounded-3xl bg-[linear-gradient(90deg,var(--color-slate-200),var(--color-slate-100),var(--color-slate-200))] bg-[length:200%_100%] animate-shimmer";
   return (
     <div className="space-y-6" aria-label={t("account.loading")}>
       <div className={`h-44 ${bar}`} />
@@ -44,7 +44,7 @@ export function Account({ userId, onChanged, onLeave }: { userId: number; onChan
   if ("error" in data) {
     return (
       <div className="rounded-2xl border border-red-200 bg-white p-6">
-        <p className="text-red-700">{describeError(data.error, t, data.error.message)}</p>
+        <p className="text-red-700 dark:text-red-300">{describeError(data.error, t, data.error.message)}</p>
         <button onClick={onLeave} className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100">
           {t("account.startOver")}
         </button>
