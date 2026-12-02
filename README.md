@@ -12,6 +12,13 @@ A small payment system. Users have a balance, payments are safe to retry, and th
 
 The project is built step by step through pull requests. This README grows with it, so each section says what works today.
 
+## Preview
+
+<p align="center">
+  <img src="docs/screenshots/desktop.png" alt="Account page on a desktop screen" width="62%">
+  <img src="docs/screenshots/mobile.png" alt="Account page on a phone" width="26%">
+</p>
+
 ## What you need
 
 - Node.js 24 or newer (`.nvmrc` is provided, so `nvm use` picks the right one)
@@ -29,7 +36,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. You can create an account, make payments and see the history right from the page. The small badge at the top re-checks the whole ledger after every payment.
 
 ## Useful commands
 
@@ -49,11 +56,12 @@ The same four checks (lint, typecheck, tests, build) run on every pull request t
 | Part | State |
 |---|---|
 | Project setup | Done |
-| Acceptance tests | Done, 51 passing |
+| Automated tests | Done, 62 passing |
 | Payment service (accounts, payments, audit) | Done |
 | Continuous integration | Done |
 | HTTP API | Done |
-| Web interface | Planned |
+| Web interface (account, payments, history) | Done |
+| Scenario demo panel | Planned |
 
 ## Try it by hand
 
