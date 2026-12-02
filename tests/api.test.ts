@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as getAudit } from "@/app/api/audit/route";
 import { GET as getPayment } from "@/app/api/payments/[reference]/route";
 import { POST as postPayment } from "@/app/api/payments/route";
@@ -122,5 +122,31 @@ describe("HTTP API", () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ coherent: true, mismatches: [] });
+  });
+
+  describe("crash simulation", () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    const crashing = (userId: number, key: string) =>
+      postPayment(post({ userId, amount: 30_000 }, { "Idempotency-Key": key, "X-Simulate-Failure": "after_debit" }));
+
+    it("is ignored unless it is switched on", async () => {
+      const { id } = await newUser(100_000);
+
+      const response = await crashing(id, "chaos-off");
+
+      expect(response.status).toBe(201);
+    });
+
+    it("rolls everything back when it is switched on", async () => {
+      vi.stubEnv("ENABLE_CHAOS", "1");
+      const { id } = await newUser(100_000);
+
+      const response = await crashing(id, "chaos-on");
+
+      expect(response.status).toBe(500);
+      expect(await response.json()).toMatchObject({ status: "FAILED", failureReason: "PROCESSING_ERROR" });
+      expect(await (await getBalance(get(), withId(id))).json()).toEqual({ userId: id, balance: 100_000 });
+    });
   });
 });

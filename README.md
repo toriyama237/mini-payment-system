@@ -56,12 +56,22 @@ The same four checks (lint, typecheck, tests, build) run on every pull request t
 | Part | State |
 |---|---|
 | Project setup | Done |
-| Automated tests | Done, 62 passing |
+| Automated tests | Done, 71 passing |
 | Payment service (accounts, payments, audit) | Done |
 | Continuous integration | Done |
 | HTTP API | Done |
 | Web interface (account, payments, history) | Done |
-| Scenario demo panel | Planned |
+| Scenario demo page | Done |
+
+## Watch the scenarios run
+
+Open http://localhost:3000/demo (or click "Scenarios" in the header) and press **Run all**. The page plays the five scenarios of the exercise live, plus a stress test with 200 payments at once, and checks the ledger after each one.
+
+<p align="center">
+  <img src="docs/screenshots/scenarios.png" alt="The scenarios page with every scenario passed" width="60%">
+</p>
+
+Scenario E crashes a payment on purpose, right after the debit, to show that nothing is left half done. That switch only exists in development: `npm run dev` turns it on through `.env.development`, and `npm start` leaves it off, so the page then marks scenario E as skipped.
 
 ## Try it by hand
 

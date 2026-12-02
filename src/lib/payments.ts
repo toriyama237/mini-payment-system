@@ -101,7 +101,10 @@ export function createPaymentService(db: DatabaseSync, options: ServiceOptions =
     return requireUser(userId).balance;
   }
 
-  function pay(input: { userId: number; amount: number; idempotencyKey: string }): Payment {
+  function pay(
+    input: { userId: number; amount: number; idempotencyKey: string },
+    hooks: Pick<ServiceOptions, "failAt"> = {},
+  ): Payment {
     const { userId, amount, idempotencyKey } = input;
     if (!isPositiveSafeInteger(userId)) throw new ValidationError("userId must be a positive whole number");
     if (!isPositiveSafeInteger(amount)) throw new ValidationError("amount must be a positive whole number of FCFA");
@@ -150,7 +153,7 @@ export function createPaymentService(db: DatabaseSync, options: ServiceOptions =
             paymentId,
             -amount,
           );
-          if (options.failAt === "after_debit") throw new Error("simulated failure after the debit");
+          if ((hooks.failAt ?? options.failAt) === "after_debit") throw new Error("simulated failure after the debit");
           setOutcome("SUCCEEDED", null);
         }
         db.exec("RELEASE processing");
