@@ -67,3 +67,25 @@
     100% { transform: translateX(330%) skewX(-18deg); }
   }
 }
+
+/* Dark mode: the neutral palette is swapped once here, so components keep their usual classes. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+  --color-slate-50: #0a101d;
+  --color-slate-100: #1a2438;
+  --color-slate-200: #27334a;
+  --color-slate-300: #3a4862;
+  --color-slate-400: #7f8da6;
+  --color-slate-500: #93a1b9;
+  --color-slate-600: #b4c0d3;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+}
+
+/* Only the surfaces turn dark. Text and glass effects on the balance card stay white. */
+.dark .bg-white { background-color: #111a2e; }
+.dark .bg-white\/80 { background-color: rgb(17 26 46 / 0.8); }
+.dark .hover\:bg-white:hover { background-color: #1a2438; }

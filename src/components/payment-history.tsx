@@ -3,19 +3,19 @@
 import { useState } from "react";
 import { explainPayment, type Explanation } from "@/lib/explain";
 import { formatDate, formatDateLong, formatFcfa } from "@/lib/format";
+import { filterPayments, paginate, type Filter } from "@/lib/history";
 import type { MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import type { Payment, User } from "@/lib/payments";
-import { Chevron, CheckCircle, CopyIcon, DownloadIcon, Spinner } from "./icons";
+import { Chevron, CheckCircle, CopyIcon, DownloadIcon, SearchIcon, Spinner } from "./icons";
 import { Tip } from "./tip";
 
-type Filter = "all" | "paid" | "unpaid";
 type Export = "idle" | "working" | "done" | "error";
 
 const tones: Record<Explanation["tone"], string> = {
-  good: "bg-emerald-100 text-emerald-800",
-  bad: "bg-red-100 text-red-800",
-  warn: "bg-amber-100 text-amber-800",
+  good: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
+  bad: "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300",
+  warn: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
 };
 
 function Status({ payment }: { payment: Payment }) {
@@ -54,10 +54,22 @@ function CopyReference({ reference }: { reference: string }) {
 }
 
 // What happened, in plain words, with the details a person may want to quote to support.
-function Details({ payment }: { payment: Payment }) {
+function Details({ user, payment }: { user: User; payment: Payment }) {
   const { t, lang } = useI18n();
+  const [saving, setSaving] = useState(false);
   const explanation = explainPayment(payment, t);
   const paid = payment.status === "SUCCEEDED";
+
+  // Like the statement, the PDF library is only loaded when it is needed.
+  async function downloadReceipt() {
+    setSaving(true);
+    try {
+      const { buildReceipt, receiptFileName } = await import("@/lib/receipt");
+      buildReceipt({ user, payment, generatedAt: new Date(), lang, t }).save(receiptFileName(payment));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <div className="space-y-4 rounded-2xl bg-slate-50 p-4 text-sm ring-1 ring-slate-200/70">
@@ -85,6 +97,16 @@ function Details({ payment }: { payment: Payment }) {
           </dd>
         </div>
       </dl>
+      {paid && (
+        <button
+          onClick={downloadReceipt}
+          disabled={saving}
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 active:scale-95 disabled:opacity-60"
+        >
+          {saving ? <Spinner className="h-3.5 w-3.5" /> : <DownloadIcon className="h-3.5 w-3.5" />}
+          {t("details.receipt")}
+        </button>
+      )}
     </div>
   );
 }
@@ -100,10 +122,10 @@ function Collapse({ open, id, children }: { open: boolean; id: string; children:
   );
 }
 
-const filters: { id: Filter; label: MessageKey; keep: (payment: Payment) => boolean }[] = [
-  { id: "all", label: "history.all", keep: () => true },
-  { id: "paid", label: "history.paid", keep: (payment) => payment.status === "SUCCEEDED" },
-  { id: "unpaid", label: "history.unpaid", keep: (payment) => payment.status !== "SUCCEEDED" },
+const filters: { id: Filter; label: MessageKey }[] = [
+  { id: "all", label: "history.all" },
+  { id: "paid", label: "history.paid" },
+  { id: "unpaid", label: "history.unpaid" },
 ];
 
 export function PaymentHistory({ user, payments, highlight }: { user: User; payments: Payment[]; highlight: string | null }) {
@@ -111,9 +133,19 @@ export function PaymentHistory({ user, payments, highlight }: { user: User; paym
   const [filter, setFilter] = useState<Filter>("all");
   const [openReference, setOpenReference] = useState<string | null>(null);
   const [exporting, setExporting] = useState<Export>("idle");
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+
+  // A new payment lands on the first page, so the person sees it arrive.
+  const [seen, setSeen] = useState(highlight);
+  if (seen !== highlight) {
+    setSeen(highlight);
+    setPage(1);
+  }
 
   const current = filters.find((candidate) => candidate.id === filter)!;
-  const visible = payments.filter(current.keep);
+  const visible = filterPayments(payments, filter, query);
+  const { items: shown, page: currentPage, pages } = paginate(visible, page);
   const toggle = (reference: string) => setOpenReference((value) => (value === reference ? null : reference));
 
   // The PDF library is only downloaded when someone asks for a statement.
@@ -139,16 +171,19 @@ export function PaymentHistory({ user, payments, highlight }: { user: User; paym
         {payments.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex gap-1.5" role="group" aria-label={t("history.filterGroup")}>
-              {filters.map(({ id, label, keep }) => (
+              {filters.map(({ id, label }) => (
                 <button
                   key={id}
-                  onClick={() => setFilter(id)}
+                  onClick={() => {
+                    setFilter(id);
+                    setPage(1);
+                  }}
                   aria-pressed={filter === id}
                   className={`rounded-full px-3 py-1 text-xs font-medium transition active:scale-95 ${
-                    filter === id ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    filter === id ? "bg-slate-900 text-white dark:bg-emerald-600" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   }`}
                 >
-                  {t(label)} <span className="opacity-60">{payments.filter(keep).length}</span>
+                  {t(label)} <span className="opacity-60">{filterPayments(payments, id, query).length}</span>
                 </button>
               ))}
             </div>
@@ -163,8 +198,24 @@ export function PaymentHistory({ user, payments, highlight }: { user: User; paym
           </div>
         )}
       </div>
+      {payments.length > 0 && (
+        <label className="relative mt-4 block">
+          <span className="sr-only">{t("history.search")}</span>
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
+            placeholder={t("history.search")}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-4 pl-10 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/15"
+          />
+        </label>
+      )}
       {exporting === "error" && (
-        <p role="alert" className="mt-3 text-sm text-red-700">
+        <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">
           {t("export.error")}
         </p>
       )}
@@ -175,11 +226,11 @@ export function PaymentHistory({ user, payments, highlight }: { user: User; paym
           <Tip>{t("history.tip")}</Tip>
         </div>
       ) : visible.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-600">{t("history.nothing")}</p>
+        <p className="mt-4 text-sm text-slate-600">{query.trim() ? t("history.noMatch") : t("history.nothing")}</p>
       ) : (
         <>
           <ul className="mt-4 divide-y divide-slate-100 md:hidden">
-            {visible.map((payment) => {
+            {shown.map((payment) => {
               const open = openReference === payment.reference;
               return (
                 <li key={payment.reference} className={`py-3 ${payment.reference === highlight ? "animate-arrive rounded-xl px-2" : ""}`}>
@@ -199,7 +250,7 @@ export function PaymentHistory({ user, payments, highlight }: { user: User; paym
                     <p className="mt-1 text-xs text-slate-500">{formatDate(payment.createdAt, lang)}</p>
                   </button>
                   <Collapse open={open} id={`details-${payment.reference}`}>
-                    <Details payment={payment} />
+                    <Details user={user} payment={payment} />
                   </Collapse>
                 </li>
               );
@@ -216,7 +267,7 @@ export function PaymentHistory({ user, payments, highlight }: { user: User; paym
                 <th className="w-8 pb-2" />
               </tr>
             </thead>
-            {visible.map((payment) => {
+            {shown.map((payment) => {
               const open = openReference === payment.reference;
               return (
                 <tbody key={payment.reference} className="border-t border-slate-100">
@@ -245,7 +296,7 @@ export function PaymentHistory({ user, payments, highlight }: { user: User; paym
                     <td colSpan={5} className="p-0">
                       <Collapse open={open} id={`details-wide-${payment.reference}`}>
                         <div className="pb-3">
-                          <Details payment={payment} />
+                          <Details user={user} payment={payment} />
                         </div>
                       </Collapse>
                     </td>
@@ -254,6 +305,26 @@ export function PaymentHistory({ user, payments, highlight }: { user: User; paym
               );
             })}
           </table>
+
+          {pages > 1 && (
+            <nav className="mt-4 flex items-center justify-between gap-3 text-sm" aria-label={t("history.title")}>
+              <button
+                onClick={() => setPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-95 disabled:opacity-40"
+              >
+                {t("history.previous")}
+              </button>
+              <span className="text-xs text-slate-500">{t("history.pageOf", { page: currentPage, pages })}</span>
+              <button
+                onClick={() => setPage(currentPage + 1)}
+                disabled={currentPage === pages}
+                className="rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-95 disabled:opacity-40"
+              >
+                {t("history.next")}
+              </button>
+            </nav>
+          )}
         </>
       )}
     </section>

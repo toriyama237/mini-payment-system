@@ -50,7 +50,6 @@ export const en = {
   "pay.whyMissing": "Missing",
   "pay.whyNothing": "Nothing was debited.",
   "pay.payInstead": "Pay {amount} instead",
-  "pay.tip": "Connection dropped? Press Pay again. A repeated request is recognised, so you are never charged twice.",
 
   "history.title": "History",
   "history.filterGroup": "Filter payments",
@@ -144,6 +143,28 @@ export const en = {
 
   "error.notFound": "This account or payment does not exist.",
   "error.conflict": "This request was already used for a different payment.",
+
+  "theme.toDark": "Switch to dark mode",
+  "theme.toLight": "Switch to light mode",
+
+  "offline.banner": "You are offline. Payments are paused until the connection is back.",
+  "pay.offline": "Waiting for the connection",
+  "pay.confirmTitle": "Please confirm this payment",
+  "pay.confirmText": "You are about to pay {amount}. Your balance will go from {before} to {after}.",
+  "pay.confirm": "Confirm and pay",
+  "pay.cancel": "Cancel",
+
+  "history.search": "Search a reference or an amount",
+  "history.noMatch": "No payment matches this search.",
+  "history.previous": "Previous",
+  "history.next": "Next",
+  "history.pageOf": "Page {page} of {pages}",
+  "details.receipt": "Download receipt",
+  "receipt.title": "Payment receipt",
+  "receipt.holder": "Paid by",
+  "receipt.date": "Date",
+  "receipt.reference": "Reference",
+  "receipt.note": "Keep this receipt as proof of payment. Amounts are in FCFA.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -199,7 +220,6 @@ export const fr: Record<MessageKey, string> = {
   "pay.whyMissing": "Il manque",
   "pay.whyNothing": "Rien n'a été débité.",
   "pay.payInstead": "Payer {amount} à la place",
-  "pay.tip": "Connexion coupée ? Appuyez de nouveau sur Payer. Une requête répétée est reconnue, vous ne serez donc jamais débité deux fois.",
 
   "history.title": "Historique",
   "history.filterGroup": "Filtrer les paiements",
@@ -293,4 +313,26 @@ export const fr: Record<MessageKey, string> = {
 
   "error.notFound": "Ce compte ou ce paiement n'existe pas.",
   "error.conflict": "Cette requête a déjà servi pour un autre paiement.",
+
+  "theme.toDark": "Passer en mode sombre",
+  "theme.toLight": "Passer en mode clair",
+
+  "offline.banner": "Vous êtes hors ligne. Les paiements sont suspendus jusqu'au retour de la connexion.",
+  "pay.offline": "En attente de connexion",
+  "pay.confirmTitle": "Merci de confirmer ce paiement",
+  "pay.confirmText": "Vous allez payer {amount}. Votre solde passera de {before} à {after}.",
+  "pay.confirm": "Confirmer et payer",
+  "pay.cancel": "Annuler",
+
+  "history.search": "Rechercher une référence ou un montant",
+  "history.noMatch": "Aucun paiement ne correspond à cette recherche.",
+  "history.previous": "Précédent",
+  "history.next": "Suivant",
+  "history.pageOf": "Page {page} sur {pages}",
+  "details.receipt": "Télécharger le reçu",
+  "receipt.title": "Reçu de paiement",
+  "receipt.holder": "Payé par",
+  "receipt.date": "Date",
+  "receipt.reference": "Référence",
+  "receipt.note": "Conservez ce reçu comme preuve de paiement. Les montants sont en FCFA.",
 };

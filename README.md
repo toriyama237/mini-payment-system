@@ -15,18 +15,41 @@ The project is built step by step through pull requests. This README grows with 
 ## Preview
 
 <p align="center">
-  <img src="docs/screenshots/desktop.png" alt="Account page on a desktop screen" width="62%">
-  <img src="docs/screenshots/mobile.png" alt="Account page on a phone" width="26%">
+  <img src="docs/screenshots/desktop.png" alt="Account page in light mode" width="48%">
+  <img src="docs/screenshots/dark.png" alt="Account page in dark mode" width="48%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/history.png" alt="History with search, pagination and details" width="48%">
+  <img src="docs/screenshots/mobile.png" alt="Account page on a phone" width="22%">
 </p>
 
-## What you need
+## Two ways to run it
 
-- Node.js 24 or newer (`.nvmrc` is provided, so `nvm use` picks the right one)
-- npm 11 or newer, which comes with Node 24
+| You have | Go to |
+|---|---|
+| Docker | [Run it with Docker](#run-it-with-docker), nothing else to install |
+| Node.js 24 or newer | [Run it with Node](#run-it-with-node) |
 
-No database to install. Data is stored in a local SQLite file using the SQLite module built into Node.
+### Run it with Docker
 
-## Run it
+```bash
+git clone https://github.com/toriyama237/mini-payment-system.git
+cd mini-payment-system
+docker compose up --build
+```
+
+Then open http://localhost:3000. Data is kept in a Docker volume, so it survives a restart. Run `docker compose down -v` to wipe it.
+
+Without Compose:
+
+```bash
+docker build -t mini-payment-system .
+docker run -p 3000:3000 -v payments-data:/data mini-payment-system
+```
+
+### Run it with Node
+
+You need Node.js 24 or newer (`.nvmrc` is provided, so `nvm use` picks the right one) and npm 11 or newer, which comes with Node 24. There is no database to install: data lives in a local SQLite file, using the SQLite module built into Node.
 
 ```bash
 git clone https://github.com/toriyama237/mini-payment-system.git
@@ -56,14 +79,16 @@ The same four checks (lint, typecheck, tests, build) run on every pull request t
 | Part | State |
 |---|---|
 | Project setup | Done |
-| Automated tests | Done, 91 passing |
+| Automated tests | Done, 106 passing |
 | Payment service (accounts, payments, audit) | Done |
 | Continuous integration | Done |
 | HTTP API | Done |
 | Web interface (account, payments, history, animations) | Done |
 | Scenario demo page | Done |
 | English and French interface | Done |
-| PDF account statement | Done |
+| PDF account statement and receipts | Done |
+| Dark mode, search, pagination, offline banner | Done |
+| Docker image | Done |
 
 ## What the interface does for you
 
@@ -73,6 +98,11 @@ The same four checks (lint, typecheck, tests, build) run on every pull request t
 - **Two languages.** The globe button switches between English and French. The choice is remembered, and the PDF follows it.
 - **PDF statement.** One click exports the payments you are looking at (all, paid or not paid) with the holder, the balance, the totals and every reference.
 - **A premium balance card** with gradients, a gliding shine and a count up.
+- **Confirmation for big payments.** Anything large, or most of your balance, shows what your balance will become and waits for a click.
+- **Receipts.** Each paid payment has a one page PDF receipt in its details.
+- **Search and pages.** Find a payment by reference or amount, and browse ten at a time.
+- **Dark mode.** The moon button switches it. It follows your system the first time and remembers your choice.
+- **Offline banner.** If the connection drops, a banner appears and the Pay button waits instead of failing.
 - **Filters.** All, Paid or Not paid, with counts.
 - **Quick amounts** and live thousands separators while you type.
 - **Safe retries.** If the connection drops, pressing Pay again cannot charge you twice.
