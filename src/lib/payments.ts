@@ -88,9 +88,13 @@ export function createPaymentService(db: DatabaseSync, options: ServiceOptions =
       if (input.balance > 0) {
         db.prepare("INSERT INTO ledger_entries (user_id, delta) VALUES (?, ?)").run(id, input.balance);
       }
-      const row = requireUser(id);
-      return { id: row.id, name: row.name, balance: row.balance, createdAt: row.created_at };
+      return getUser(id);
     });
+  }
+
+  function getUser(userId: number): User {
+    const row = requireUser(userId);
+    return { id: row.id, name: row.name, balance: row.balance, createdAt: row.created_at };
   }
 
   function getBalance(userId: number): number {
@@ -197,7 +201,7 @@ export function createPaymentService(db: DatabaseSync, options: ServiceOptions =
     return { coherent: rows.length === 0, mismatches: rows };
   }
 
-  return { createUser, getBalance, pay, getPayment, listPayments, getLedger, audit };
+  return { createUser, getUser, getBalance, pay, getPayment, listPayments, getLedger, audit };
 }
 
 export type PaymentService = ReturnType<typeof createPaymentService>;

@@ -49,20 +49,62 @@ The same four checks (lint, typecheck, tests, build) run on every pull request t
 | Part | State |
 |---|---|
 | Project setup | Done |
-| Acceptance tests | Done, 38 passing |
+| Acceptance tests | Done, 51 passing |
 | Payment service (accounts, payments, audit) | Done |
 | Continuous integration | Done |
-| HTTP API | Coming next |
-| Audit endpoint | Planned |
+| HTTP API | Done |
 | Web interface | Planned |
 
-You can already run the whole behaviour of the system through the tests:
+## Try it by hand
+
+Start the app with `npm run dev`, then use a second terminal. Amounts are whole numbers of FCFA.
+
+```bash
+# 1. Create a user with 100 000 FCFA
+curl -s -X POST localhost:3000/api/users \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Awa","balance":100000}'
+# {"id":1,"name":"Awa","balance":100000,...}
+
+# 2. Pay 30 000 FCFA (the Idempotency-Key header is required)
+curl -s -X POST localhost:3000/api/payments \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: order-1' \
+  -d '{"userId":1,"amount":30000}'
+
+# 3. Send the exact same request again: same answer, no second debit
+curl -s -X POST localhost:3000/api/payments \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: order-1' \
+  -d '{"userId":1,"amount":30000}'
+
+# 4. Check the balance, which is now 70 000
+curl -s localhost:3000/api/users/1/balance
+```
+
+Data is stored in `data/payments.db`. Set `DATABASE_PATH` to use another file, or delete the `data` folder to start fresh.
+
+### API
+
+| Method and path | What it does | Answers |
+|---|---|---|
+| `POST /api/users` | Create a user with a balance | `201`, `400` |
+| `GET /api/users/:id` | Read a user | `200`, `404` |
+| `GET /api/users/:id/balance` | Read the available balance | `200`, `404` |
+| `POST /api/payments` | Make a payment (needs `Idempotency-Key`) | `201` paid, `422` insufficient funds, `400`, `404`, `409` |
+| `GET /api/payments/:reference` | Read one payment | `200`, `404` |
+| `GET /api/users/:id/payments` | Payment history, newest first | `200`, `404` |
+| `GET /api/audit` | Check every balance against the ledger | `200` |
+
+Errors always look like `{"error": "CODE", "message": "..."}`. A `409` means the same `Idempotency-Key` was already used for a different request.
+
+### Run the tests
 
 ```bash
 npm test
 ```
 
-They cover the five scenarios of the exercise, including payments fired at the same time from several threads. How to try the payments by hand will be added here once the HTTP API exists.
+They cover the five scenarios of the exercise, the HTTP API, and payments fired at the same time from several threads.
 
 ## How we work
 
